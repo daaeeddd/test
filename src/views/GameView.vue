@@ -82,7 +82,7 @@ function onGameEnd() {
 
     <!-- Spielfeld Mitte -->
     <div class="battlefield">
-      <div class="status" v-if="store.phase === 'select_card' || store.phase === 'select_trait' || store.phase === 'waiting'">
+      <div class="status" v-if="store.phase === 'select_card' || store.phase === 'select_trait'">
         <span v-if="store.phase === 'select_card'">Wähle eine Karte!</span>
         <span v-else-if="store.phase === 'select_trait'">Wähle einen Trait!</span>
         <span v-else-if="store.phase === 'waiting'">Warte auf Gegner...</span>
@@ -214,13 +214,6 @@ function onGameEnd() {
   gap: 5px;
 }
 
-.card-back {
-  width: 100px;
-  height: 150px;
-  background: linear-gradient(145deg, #2d1b4e, #1a1030);
-  border: 2px solid #444;
-  border-radius: 8px;
-}
 
 .battlefield {
   flex: 1;

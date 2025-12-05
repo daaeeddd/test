@@ -16,15 +16,25 @@ const emit = defineEmits<{
 const phase = ref<'intro' | 'reveal' | 'particles' | 'done'>('intro')
 const particles = ref<{ id: number; x: number; y: number; color: string; delay: number }[]>([])
 
+const confettiColors = ['#ff0', '#0ff', '#f0f', '#0f0', '#ff4500'] as const
+
+const getRandomColor = (colors: readonly string[]): string => {
+  const index = Math.floor(Math.random() * colors.length)
+  return colors[index] ?? '#ffffff'
+}
+
 onMounted(() => {
+  const winColors = ['#00ff00', '#44ff44', '#88ff88', '#ffdd00'] as const
+  const loseColors = ['#ff4444', '#ff6666', '#ff8888', '#ff0000'] as const
+
   for (let i = 0; i < 50; i++) {
     particles.value.push({
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
       color: props.winner === 'player'
-        ? ['#00ff00', '#44ff44', '#88ff88', '#ffdd00'][Math.floor(Math.random() * 4)]
-        : ['#ff4444', '#ff6666', '#ff8888', '#ff0000'][Math.floor(Math.random() * 4)],
+        ? getRandomColor(winColors)
+        : getRandomColor(loseColors),
       delay: Math.random() * 2
     })
   }
@@ -44,11 +54,11 @@ onMounted(() => {
         :key="p.id"
         class="particle"
         :style="{
-                    left: p.x + '%',
-                    top: p.y + '%',
-                    backgroundColor: p.color,
-                    animationDelay: p.delay + 's'
-                }"
+          left: p.x + '%',
+          top: p.y + '%',
+          backgroundColor: p.color,
+          animationDelay: p.delay + 's'
+        }"
       ></div>
     </div>
 
@@ -96,20 +106,30 @@ onMounted(() => {
 
     <!-- Konfetti (nur bei Sieg) -->
     <div v-if="winner === 'player'" class="confetti-container">
-      <div v-for="n in 30" :key="n" class="confetti" :style="{
-                left: Math.random() * 100 + '%',
-                animationDelay: Math.random() * 3 + 's',
-                backgroundColor: ['#ff0', '#0ff', '#f0f', '#0f0', '#ff4500'][Math.floor(Math.random() * 5)]
-            }"></div>
+      <div
+        v-for="n in 30"
+        :key="n"
+        class="confetti"
+        :style="{
+          left: Math.random() * 100 + '%',
+          animationDelay: Math.random() * 3 + 's',
+          backgroundColor: getRandomColor(confettiColors)
+        }"
+      ></div>
     </div>
 
     <!-- Regen (nur bei Niederlage) -->
     <div v-if="winner === 'opponent'" class="rain-container">
-      <div v-for="n in 40" :key="n" class="raindrop" :style="{
-                left: Math.random() * 100 + '%',
-                animationDelay: Math.random() * 2 + 's',
-                animationDuration: (0.5 + Math.random() * 0.5) + 's'
-            }"></div>
+      <div
+        v-for="n in 40"
+        :key="n"
+        class="raindrop"
+        :style="{
+          left: Math.random() * 100 + '%',
+          animationDelay: Math.random() * 2 + 's',
+          animationDuration: (0.5 + Math.random() * 0.5) + 's'
+        }"
+      ></div>
     </div>
   </div>
 </template>
@@ -132,13 +152,6 @@ onMounted(() => {
   padding: 0;
 }
 
-.game-end-overlay.player {
-  background: radial-gradient(ellipse at center, #0a2010 0%, #000 70%);
-}
-
-.game-end-overlay.opponent {
-  background: radial-gradient(ellipse at center, #200a0a 0%, #000 70%);
-}
 
 /* Lichtblitz */
 .flash {
