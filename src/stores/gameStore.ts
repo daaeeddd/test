@@ -7,7 +7,9 @@ interface GameState {
   opponentCardCount: number
   opponentDeckCount: number
   currentTurn: 'player' | 'opponent'
-  phase: 'select_card' | 'select_trait' | 'waiting' | 'opponent_selecting' | 'battle'
+  phase: 'select_card' | 'select_trait' | 'waiting' | 'opponent_selecting' | 'cards_played' | 'battle' | 'drawing' | 'game_end'
+  gameWinner: 'player' | 'opponent' | null
+  maxScore: number
   selectedCard: Card | null
   opponentSelectedCard: Card | null
   selectedTrait: Trait | null
@@ -19,6 +21,8 @@ interface GameState {
   opponentScore: number
   playerName: string
   opponentName: string
+  opponentPlayingIndex: number | null
+  drawingCard: Card | null
 }
 
 export const useGameStore = defineStore('game', {
@@ -44,6 +48,10 @@ export const useGameStore = defineStore('game', {
     opponentScore: 0,
     playerName: 'Locke',
     opponentName: 'Unnamend1',
+    opponentPlayingIndex: null,
+    drawingCard: null,
+    gameWinner: null,
+    maxScore: 3,
   }),
 
   actions: {
@@ -67,28 +75,33 @@ export const useGameStore = defineStore('game', {
     },
 
     selectCard(card: Card) {
-      if (this.phase === 'select_card' && this.currentTurn === 'player') {
-        this.selectedCard = card
-        this.phase = 'select_trait'
-        this.timerRunning = true
+      if (this.phase === 'select_card' || this.phase === 'select_trait') {
+        if (this.currentTurn === 'player') {
+          this.selectedCard = card
+          this.phase = 'select_trait'
+          this.timerRunning = true
+        }
       }
     },
 
     selectTrait(trait: Trait) {
       if (this.phase === 'select_trait') {
         this.selectedTrait = trait
-        this.phase = 'waiting'
         this.timerRunning = false
+        this.phase = 'cards_played'  // NEU: Zeige Karten auf dem Feld
       }
     },
 
-    // Debug: Simuliere ein Battle
     simulateBattle() {
       if (this.selectedCard && this.selectedTrait) {
         const opponentCard: Card = {
           id: 99, name: 'Gegner', image: 'https://placehold.co/140x200/2d1b4e/gold?text=Gegner',
           rep: 70, dip: 75, agg: 65, end: 80, tac: 60, act: 55
         }
+
+        this.opponentSelectedCard = opponentCard
+        this.opponentPlayingIndex = Math.floor(Math.random() * this.opponentCardCount)  // Zufällige Karte
+
         const playerValue = this.selectedCard[this.selectedTrait]
         const opponentValue = opponentCard[this.selectedTrait]
         const winner = playerValue >= opponentValue ? 'player' : 'opponent'
@@ -100,14 +113,69 @@ export const useGameStore = defineStore('game', {
           winner
         }
 
-        // Score erhöhen
         if (winner === 'player') {
           this.playerScore++
         } else {
           this.opponentScore++
         }
+        if (this.playerScore >= this.maxScore) {
+          this.gameWinner = 'player'
+        } else if (this.opponentScore >= this.maxScore) {
+          this.gameWinner = 'opponent'
+        }
 
         this.phase = 'battle'
+      }
+    },
+
+    startDrawPhase() {
+      // Simuliere neue Karte vom Deck
+      const newCard: Card = {
+        id: Date.now(),
+        name: 'NeueKarte',
+        image: 'https://placehold.co/140x200/1a1a2e/gold?text=Neu',
+        rep: Math.floor(Math.random() * 100),
+        dip: Math.floor(Math.random() * 100),
+        agg: Math.floor(Math.random() * 100),
+        end: Math.floor(Math.random() * 100),
+        tac: Math.floor(Math.random() * 100),
+        act: Math.floor(Math.random() * 100)
+      }
+
+      this.drawingCard = newCard
+      this.phase = 'drawing'
+      this.deckCount--
+      this.opponentDeckCount--
+      this.opponentCardCount++
+    },
+
+    finishDrawing() {
+      if (this.drawingCard) {
+        this.hand.push(this.drawingCard)
+      }
+      this.drawingCard = null
+      this.phase = 'select_card'
+      this.timerRunning = false
+    },
+
+    resetRound() {
+      if (this.selectedCard) {
+        this.hand = this.hand.filter(c => c.id !== this.selectedCard!.id)
+      }
+      if (this.opponentPlayingIndex !== null) {
+        this.opponentCardCount--
+      }
+
+      this.selectedCard = null
+      this.opponentSelectedCard = null
+      this.opponentPlayingIndex = null
+      this.selectedTrait = null
+      this.battleResult = null
+
+      if (this.gameWinner) {
+        this.phase = 'game_end'
+      } else {
+        this.startDrawPhase()
       }
     }
   }

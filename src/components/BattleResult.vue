@@ -1,13 +1,20 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { Card, Trait } from '../types/game'
 import GameCard from './GameCard.vue'
 
-defineProps<{
+const props = defineProps<{
   playerCard: Card
   opponentCard: Card
   trait: Trait
   winner: 'player' | 'opponent'
 }>()
+
+const emit = defineEmits<{
+  discardComplete: []
+}>()
+
+const phase = ref<'result' | 'discarding'>('result')
 
 const traitLabels: Record<Trait, string> = {
   rep: 'REP',
@@ -17,19 +24,29 @@ const traitLabels: Record<Trait, string> = {
   tac: 'TAC',
   act: 'ACT'
 }
+
+function startDiscard() {
+  phase.value = 'discarding'
+  setTimeout(() => {
+    emit('discardComplete')
+  }, 800)
+}
+
+// Auto-start discard nach 2 Sekunden
+setTimeout(startDiscard, 2500)
 </script>
 
 <template>
   <div class="battle-result">
-    <div class="battle-cards">
-      <div class="battle-card" :class="{ winner: winner === 'player' }">
+    <div class="battle-cards" :class="{ discarding: phase === 'discarding' }">
+      <div class="battle-card player" :class="{ winner: winner === 'player' }">
         <GameCard :card="playerCard" />
         <div class="stat">{{ traitLabels[trait] }}: {{ playerCard[trait] }}</div>
       </div>
 
       <div class="vs">VS</div>
 
-      <div class="battle-card" :class="{ winner: winner === 'opponent' }">
+      <div class="battle-card opponent" :class="{ winner: winner === 'opponent' }">
         <GameCard :card="opponentCard" />
         <div class="stat">{{ traitLabels[trait] }}: {{ opponentCard[trait] }}</div>
       </div>
@@ -68,12 +85,27 @@ const traitLabels: Record<Trait, string> = {
   gap: 10px;
   padding: 15px;
   border-radius: 10px;
-  transition: all 0.3s ease;
+  transition: transform 0.8s ease-in, opacity 0.8s ease-in;
 }
 
 .battle-card.winner {
   background: rgba(0, 255, 0, 0.2);
   box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+}
+
+/* Discard Animationen */
+.discarding .battle-card.player {
+  transform: translateX(-300px) rotate(-30deg);
+  opacity: 0;
+}
+
+.discarding .battle-card.opponent {
+  transform: translateX(300px) rotate(30deg);
+  opacity: 0;
+}
+
+.discarding .vs {
+  opacity: 0;
 }
 
 .stat {
@@ -87,6 +119,7 @@ const traitLabels: Record<Trait, string> = {
   font-size: 3rem;
   font-weight: bold;
   text-shadow: 0 0 10px red;
+  transition: opacity 0.5s;
 }
 
 .result-text {
