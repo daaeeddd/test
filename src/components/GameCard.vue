@@ -16,20 +16,20 @@ defineProps<{
 
 <style scoped>
 .card {
-  width: 140px;
+  width: 175px;
   cursor: pointer;
   transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
 }
 
 .card:hover:not(.played) {
-  transform: translateY(-10px);
+  transform: translateY(-15px);
 }
 
 .card.selected {
-  box-shadow: 0 0 20px rgba(0, 255, 0, 0.8);
-  transform: translateY(-15px);
+  box-shadow: 0 0 25px rgba(0, 255, 0, 0.8);
+  transform: translateY(-20px);
 }
 
 .card.played {

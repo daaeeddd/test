@@ -10,7 +10,6 @@ defineProps<{
 const visible = ref(false)
 
 onMounted(() => {
-  // Kleine Verzögerung damit die Animation sichtbar ist
   setTimeout(() => {
     visible.value = true
   }, 50)
@@ -25,14 +24,14 @@ onMounted(() => {
 
 <style scoped>
 .played-card {
-  width: 140px;
-  border-radius: 10px;
+  width: 175px;
+  border-radius: 12px;
   overflow: hidden;
   transition: transform 0.5s ease, opacity 0.5s ease;
 }
 
 .played-card.player {
-  transform: translateY(100px) scale(0.8);
+  transform: translateY(120px) scale(0.8);
   opacity: 0;
 }
 
@@ -42,7 +41,7 @@ onMounted(() => {
 }
 
 .played-card.opponent {
-  transform: translateY(-100px) scale(0.8);
+  transform: translateY(-120px) scale(0.8);
   opacity: 0;
 }
 

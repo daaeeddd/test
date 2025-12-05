@@ -37,3 +37,15 @@ export interface BattleResult {
   trait: Trait
   winner: 'player' | 'opponent'
 }
+
+export interface Deck {
+  id: number
+  name: string
+  image?: string
+}
+
+export interface GameMode {
+  id: string
+  name: string
+  description: string
+}

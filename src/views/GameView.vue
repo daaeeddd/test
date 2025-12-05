@@ -85,21 +85,18 @@ function onGameEnd() {
 
     <!-- Spielfeld Mitte -->
     <div class="battlefield">
-      <!-- Status Text -->
       <div class="status" v-if="store.phase === 'select_card' || store.phase === 'select_trait' || store.phase === 'waiting'">
         <span v-if="store.phase === 'select_card'">Wähle eine Karte!</span>
         <span v-else-if="store.phase === 'select_trait'">Wähle einen Trait!</span>
         <span v-else-if="store.phase === 'waiting'">Warte auf Gegner...</span>
       </div>
 
-      <!-- Trait Auswahl -->
       <TraitSelector
         v-if="store.phase === 'select_trait' && store.selectedCard"
         :card="store.selectedCard"
         @select="onTraitSelect"
       />
 
-      <!-- Gespielte Karten auf dem Feld -->
       <div class="played-cards" v-if="store.phase === 'cards_played'">
         <PlayedCard
           v-if="store.selectedCard"
@@ -114,7 +111,6 @@ function onGameEnd() {
         />
       </div>
 
-      <!-- Battle Ergebnis -->
       <template v-if="store.phase === 'battle' && store.battleResult">
         <BattleResult
           :player-card="store.battleResult.playerCard"
@@ -125,7 +121,6 @@ function onGameEnd() {
         />
       </template>
 
-      <!-- Zieh-Animation -->
       <div class="draw-container" v-if="store.phase === 'drawing' && store.drawingCard">
         <p class="draw-text">Neue Karte!</p>
         <DrawAnimation
@@ -150,8 +145,10 @@ function onGameEnd() {
       </div>
       <CardDeck :card-count="store.deckCount" />
     </div>
+  </div>
 
-    <!-- Spiel-Ende Screen -->
+  <!-- Spiel-Ende Screen AUSSERHALB des .game divs -->
+  <Teleport to="body">
     <GameEndScreen
       v-if="store.phase === 'game_end' && store.gameWinner"
       :winner="store.gameWinner"
@@ -161,8 +158,7 @@ function onGameEnd() {
       :opponent-name="store.opponentName"
       @close="onGameEnd"
     />
-
-  </div>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -170,9 +166,27 @@ function onGameEnd() {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  width: 100vw;
   padding: 20px;
-  background: #0a0a15;
+  background: url('/images/background.png') center center / cover no-repeat fixed;
   position: relative;
+  overflow: hidden;
+}
+
+.game::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 0;
+}
+
+.game > * {
+  position: relative;
+  z-index: 1;
 }
 
 .timer-container {
@@ -204,8 +218,8 @@ function onGameEnd() {
 }
 
 .card-back {
-  width: 80px;
-  height: 120px;
+  width: 100px;
+  height: 150px;
   background: linear-gradient(145deg, #2d1b4e, #1a1030);
   border: 2px solid #444;
   border-radius: 8px;

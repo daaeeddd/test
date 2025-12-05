@@ -12,9 +12,9 @@ defineProps<{
 
 <style scoped>
 .opponent-card {
-  width: 80px;
-  height: 120px;
-  border-radius: 8px;
+  width: 125px;
+  height: 188px;
+  border-radius: 10px;
   overflow: hidden;
   transition: transform 0.5s ease, opacity 0.5s ease;
 }
@@ -26,7 +26,7 @@ defineProps<{
 }
 
 .opponent-card.playing {
-  transform: translateY(100px) scale(0.5);
+  transform: translateY(120px) scale(0.5);
   opacity: 0;
 }
 </style>

@@ -17,7 +17,6 @@ const phase = ref<'intro' | 'reveal' | 'particles' | 'done'>('intro')
 const particles = ref<{ id: number; x: number; y: number; color: string; delay: number }[]>([])
 
 onMounted(() => {
-  // Partikel generieren
   for (let i = 0; i < 50; i++) {
     particles.value.push({
       id: i,
@@ -30,7 +29,6 @@ onMounted(() => {
     })
   }
 
-  // Animation Phasen
   setTimeout(() => phase.value = 'reveal', 500)
   setTimeout(() => phase.value = 'particles', 1500)
   setTimeout(() => phase.value = 'done', 2500)
@@ -73,12 +71,12 @@ onMounted(() => {
 
       <!-- Score -->
       <div class="final-score">
-        <div class="score-side player">
+        <div class="score-side">
           <span class="score">{{ playerScore }}</span>
           <span class="name">{{ playerName }}</span>
         </div>
         <div class="score-divider">:</div>
-        <div class="score-side opponent">
+        <div class="score-side">
           <span class="score">{{ opponentScore }}</span>
           <span class="name">{{ opponentName }}</span>
         </div>
@@ -121,13 +119,17 @@ onMounted(() => {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 9999;
   overflow: hidden;
+  margin: 0;
+  padding: 0;
 }
 
 .game-end-overlay.player {
@@ -180,6 +182,10 @@ onMounted(() => {
 
 /* Hauptinhalt */
 .content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   z-index: 10;
 }
@@ -253,7 +259,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 30px;
   margin: 30px 0;
   animation: fadeIn 0.5s ease-out 0.6s both;
 }
@@ -267,28 +273,30 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-}
-
-.score-side .name {
-  color: #888;
-  font-size: 1rem;
+  gap: 10px;
 }
 
 .score-side .score {
-  font-size: 3rem;
+  font-size: 4rem;
   font-weight: bold;
   color: gold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.score-side .name {
+  color: #aaa;
+  font-size: 1.2rem;
 }
 
 .score-divider {
-  font-size: 3rem;
+  font-size: 4rem;
   color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
 }
 
 .subtitle {
   color: #aaa;
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   margin-bottom: 30px;
   animation: fadeIn 0.5s ease-out 0.9s both;
 }

@@ -12,8 +12,8 @@ defineProps<{
         :key="n"
         class="deck-card"
         :style="{
-                    top: -(n * 2) + 'px',
-                    left: (n * 1) + 'px'
+                    top: -(n * 3) + 'px',
+                    left: (n * 2) + 'px'
                 }"
       >
         <img src="/images/card_back.png" alt="Kartenrücken" />
@@ -33,15 +33,15 @@ defineProps<{
 
 .deck-stack {
   position: relative;
-  width: 80px;
-  height: 120px;
+  width: 125px;
+  height: 188px;
 }
 
 .deck-card {
   position: absolute;
-  width: 80px;
-  height: 120px;
-  border-radius: 8px;
+  width: 125px;
+  height: 188px;
+  border-radius: 10px;
   overflow: hidden;
   box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
 }
@@ -55,6 +55,7 @@ defineProps<{
 .card-count {
   color: gold;
   font-weight: bold;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
 }
 </style>
