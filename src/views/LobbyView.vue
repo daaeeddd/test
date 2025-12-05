@@ -44,7 +44,7 @@ function startQueue() {
   connect()
   send({
     type: 'queue_join',
-    deckId: selectedDeck.value!.id,
+    deck_id: selectedDeck.value!.id,
     mode: selectedMode.value!.id
   })
 }

@@ -18,18 +18,15 @@ const store = useGameStore()
 function onCardClick(card: typeof store.hand[0]) {
   if (store.phase === 'select_card' || store.phase === 'select_trait') {
     store.selectCard(card)
-    send({ type: 'select_card', cardId: card.id })
+    send({ type: 'select_card', card_id: card.id })
   }
 }
 
 function onTraitSelect(trait: Trait) {
   store.selectTrait(trait)
   send({ type: 'select_trait', trait })
-
-  // Karten zeigen, dann Battle
-  setTimeout(() => {
-    store.simulateBattle()
-  }, 1500)
+  // Debug: simulateBattle später entfernen wenn Backend läuft
+  setTimeout(() => store.simulateBattle(), 1500)
 }
 
 function onDiscardComplete() {
